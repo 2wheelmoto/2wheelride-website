@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2WheelRide — Temukan Sparepart yang Tepat untuk Motor Anda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14161A;
+    --ink-soft:#4B4E57;
+    --paper:#FFFFFF;
+    --paper-tint:#FAFAFA;
+    --line:#E7E7E9;
+    --primary:#FF4A1F;      /* signal orange */
+    --primary-dark:#E23E17;
+    --secondary:#FFC93C;    /* electric yellow */
+    --teal:#0EA5A5;         /* availability / kompatibel accent */
+    --primary-tint:#FFF0EB;
+    --secondary-tint:#FFF7DE;
+    --teal-tint:#E7FAF8;
+    --radius:14px;
+    --shadow: 0 10px 30px rgba(20,22,26,0.08);
+    --maxw:1240px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block;max-width:100%;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;margin:0;padding:0;}
+  button{font:inherit;cursor:pointer;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;}
+
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:12.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--primary-dark);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px;height:7px;
+    background:var(--primary);
+    border-radius:1px;
+    transform:rotate(45deg);
+    flex:none;
+  }
+
+  h1,h2,h3{
+    font-family:'Archivo Black',sans-serif;
+    font-weight:400;
+    line-height:1.05;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+
+  :focus-visible{outline:3px solid var(--teal);outline-offset:3px;}
+
+  /* ---------------- HEADER ---------------- */
+  header{
+    position:sticky;top:0;z-index:1000;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:saturate(180%) blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .header-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    height:76px;
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Archivo Black',sans-serif;
+    font-size:22px;
+    color:var(--ink);
+    flex:none;
+  }
+  .logo-mark{
+    width:38px;height:38px;flex:none;
+    background:var(--primary);
+    border-radius:9px;
+    display:flex;align-items:center;justify-content:center;
+    transform:rotate(-6deg);
+  }
+  .logo-mark svg{width:22px;height:22px;}
+
+  nav.desktop-nav{display:flex;}
+  nav.desktop-nav ul{display:flex;align-items:center;gap:2px;}
+  nav.desktop-nav a{
+    font-weight:600;font-size:14.5px;color:var(--ink-soft);
+    padding:10px 14px;border-radius:8px;
+    transition:color .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+  nav.desktop-nav a:hover{color:var(--ink);background:var(--paper-tint);}
+  nav.desktop-nav a.current{color:var(--primary-dark);}
+
+  .header-actions{display:flex;align-items:center;gap:10px;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-weight:700;font-size:14.5px;
+    padding:11px 20px;border-radius:999px;
+    border:2px solid transparent;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(255,74,31,.30);}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-ghost{border-color:var(--line);color:var(--ink);background:#fff;}
+  .btn-ghost:hover{border-color:var(--ink);}
+
+  /* Burger button (mobile only) */
+  .burger{
+    display:none;
+    flex:none;
+    width:46px;height:46px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:#fff;
+    align-items:center;justify-content:center;
+    position:relative;
+    z-index:1200;
+  }
+  .burger span,.burger span::before,.burger span::after{
+    content:"";
+    position:absolute;
+    width:20px;height:2.5px;
+    background:var(--ink);
+    border-radius:2px;
+    transition:transform .28s ease, opacity .2s ease, top .28s ease;
+  }
+  .burger span{top:22px;}
+  .burger span::before{top:-7px;}
+  .burger span::after{top:7px;}
+  .burger[aria-expanded="true"] span{background:transparent;}
+  .burger[aria-expanded="true"] span::before{top:0;transform:rotate(45deg);background:var(--ink);}
+  .burger[aria-expanded="true"] span::after{top:0;transform:rotate(-45deg);background:var(--ink);}
+
+  /* Mobile menu panel */
+  .mobile-nav{
+    position:fixed;inset:0;
+    z-index:1100;
+    background:#fff;
+    display:flex;flex-direction:column;
+    transform:translateX(100%);
+    transition:transform .32s cubic-bezier(.65,0,.35,1);
+    padding:96px 28px 28px;
+    overflow-y:auto;
+  }
+  .mobile-nav.open{transform:translateX(0);}
+  .mobile-nav ul{display:flex;flex-direction:column;}
+  .mobile-nav a{
+    font-family:'Archivo Black',sans-serif;
+    font-size:26px;
+    padding:16px 4px;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+    display:block;
+  }
+  .mobile-nav a.current{color:var(--primary-dark);}
+  .mobile-nav .mobile-actions{margin-top:28px;display:flex;flex-direction:column;gap:12px;}
+  .mobile-nav .mobile-actions .btn{width:100%;padding:15px;font-size:16px;}
+  .scrim{
+    position:fixed;inset:0;z-index:1050;
+    background:rgba(20,22,26,.35);
+    opacity:0;visibility:hidden;
+    transition:opacity .28s ease;
+  }
+  .scrim.open{opacity:1;visibility:visible;}
+
+  /* ---------------- HERO ---------------- */
+  .hero{
+    position:relative;
+    overflow:hidden;
+    background:var(--ink);
+    padding:72px 0 0;
+  }
+  .hero::before{
+    content:"";
+    position:absolute;inset:0;
+    background:
+      repeating-linear-gradient(115deg, rgba(255,255,255,0.045) 0 2px, transparent 2px 46px);
+    pointer-events:none;
+  }
+  .hero-grid{
+    position:relative;
+    display:grid;
+    grid-template-columns:1.05fr .95fr;
+    gap:40px;
+    align-items:center;
+  }
+  .hero-copy{padding-bottom:60px;position:relative;z-index:2;}
+  .hero .eyebrow{color:var(--secondary);}
+  .hero .eyebrow::before{background:var(--secondary);}
+  .hero h1{
+    color:#fff;
+    font-size:clamp(34px,5.4vw,58px);
+    margin-top:16px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--secondary);
+  }
+  .hero p.lead{
+    color:#C9CBD2;
+    font-size:17px;
+    max-width:46ch;
+    margin:20px 0 0;
+    line-height:1.6;
+  }
+
+  .search-card{
+    background:#fff;
+    border-radius:var(--radius);
+    padding:18px;
+    margin-top:32px;
+    box-shadow:0 20px 50px rgba(0,0,0,.35);
+  }
+  .search-tabs{display:flex;gap:6px;margin-bottom:12px;}
+  .search-tabs button{
+    border:none;background:var(--paper-tint);
+    padding:8px 14px;border-radius:999px;
+    font-size:13px;font-weight:700;color:var(--ink-soft);
+  }
+  .search-tabs button.active{background:var(--ink);color:#fff;}
+  .search-row{display:flex;gap:10px;}
+  .search-row input{
+    flex:1;
+    border:2px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+    font-size:15px;font-family:inherit;
+    min-width:0;
+  }
+  .search-row input:focus{border-color:var(--primary);outline:none;}
+  .search-row button.go{
+    flex:none;
+    background:var(--primary);
+    color:#fff;border:none;border-radius:10px;
+    width:52px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .search-row button.go svg{width:20px;height:20px;stroke:#fff;}
+
+  .quick-models{
+    position:relative;z-index:2;
+    display:flex;gap:10px;flex-wrap:wrap;
+    margin-top:22px;
+  }
+  .quick-models span.lbl{
+    color:#9EA1AB;font-size:13px;font-weight:600;
+    align-self:center;margin-right:2px;
+  }
+  .chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;font-weight:600;
+    color:#E4E5E9;
+    border:1px solid rgba(255,255,255,.22);
+    padding:8px 13px;border-radius:999px;
+    transition:background .15s ease,border-color .15s ease;
+  }
+  .chip:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5);}
+
+  /* Hero visual */
+  .hero-visual{position:relative;z-index:2;height:100%;display:flex;align-items:center;justify-content:center;}
+  .badge-float{
+    position:absolute;
+    background:#fff;border-radius:12px;padding:12px 16px;
+    box-shadow:var(--shadow);
+    display:flex;align-items:center;gap:10px;
+    font-size:13px;font-weight:700;
+  }
+  .badge-float .dot{width:9px;height:9px;border-radius:50%;background:var(--teal);flex:none;}
+  .badge-1{top:6%;left:-4%;}
+  .badge-2{bottom:10%;right:-2%;}
+
+  /* ---------------- SECTION BASICS ---------------- */
+  section{padding:76px 0;}
+  .section-head{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:24px;margin-bottom:36px;flex-wrap:wrap;
+  }
+  .section-head h2{font-size:clamp(24px,3.4vw,34px);}
+  .section-head p{color:var(--ink-soft);margin:10px 0 0;max-width:52ch;font-size:15px;}
+  .view-all{
+    font-weight:700;font-size:14px;color:var(--primary-dark);
+    display:inline-flex;align-items:center;gap:6px;flex:none;
+  }
+
+  /* ---------------- MODEL MOTOR STRIP ---------------- */
+  .model-strip{background:var(--paper-tint);}
+  .model-scroll{
+    display:grid;
+    grid-auto-flow:column;
+    grid-auto-columns:150px;
+    gap:14px;
+    overflow-x:auto;
+    padding-bottom:8px;
+    scrollbar-width:thin;
+  }
+  .model-card{
+    background:#fff;border:1px solid var(--line);border-radius:12px;
+    padding:16px 14px;text-align:center;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .model-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:transparent;}
+  .model-icon{
+    width:46px;height:46px;margin:0 auto 10px;
+    background:var(--primary-tint);border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .model-icon svg{width:24px;height:24px;stroke:var(--primary-dark);}
+  .model-card b{display:block;font-size:13.5px;}
+  .model-card small{color:var(--ink-soft);font-size:11.5px;}
+
+  /* ---------------- PRODUCTS ---------------- */
+  .tabs{display:flex;gap:8px;margin-bottom:30px;flex-wrap:wrap;}
+  .tabs button{
+    border:1px solid var(--line);background:#fff;
+    padding:9px 18px;border-radius:999px;font-weight:700;font-size:13.5px;color:var(--ink-soft);
+  }
+  .tabs button.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+
+  .product-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+  }
+  .product-card{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    background:#fff;
+    transition:box-shadow .15s ease, transform .15s ease;
+    display:flex;flex-direction:column;
+  }
+  .product-card:hover{box-shadow:var(--shadow);transform:translateY(-3px);}
+  .product-media{
+    aspect-ratio:4/3;
+    background:linear-gradient(135deg,var(--secondary-tint),var(--primary-tint));
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+  .product-media svg{width:52px;height:52px;stroke:var(--ink);opacity:.55;}
+  .tag{
+    position:absolute;top:10px;left:10px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;font-weight:700;letter-spacing:.03em;
+    padding:4px 8px;border-radius:6px;color:#fff;
+  }
+  .tag.promo{background:var(--primary);}
+  .tag.baru{background:var(--teal);}
+  .product-body{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1;}
+  .product-body .cat{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;
+  }
+  .product-body h3{font-family:'Inter';font-weight:700;font-size:15px;line-height:1.3;}
+  .product-body .fit{font-size:12.5px;color:var(--ink-soft);}
+  .product-body .pn{
+    margin-top:auto;padding-top:10px;
+    border-top:1px dashed var(--line);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .product-body .pn span{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);}
+  .product-body .pn a{font-size:12.5px;font-weight:700;color:var(--primary-dark);}
+
+  /* ---------------- ARTICLES ---------------- */
+  .articles{background:var(--paper-tint);}
+  .article-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .article-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+  .article-media{
+    aspect-ratio:16/9;
+    background:linear-gradient(135deg,var(--ink),#2b2f38);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .article-media svg{width:36px;height:36px;stroke:var(--secondary);}
+  .article-body{padding:18px;}
+  .article-body .cat{color:var(--primary-dark);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;}
+  .article-body h3{font-family:'Inter';font-weight:700;font-size:16px;margin-top:8px;line-height:1.35;}
+  .article-body p{color:var(--ink-soft);font-size:13.5px;margin:8px 0 0;}
+
+  /* ---------------- CTA BAND ---------------- */
+  .cta-band{
+    background:var(--secondary);
+    padding:56px 0;
+  }
+  .cta-inner{
+    display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  }
+  .cta-inner h2{font-size:clamp(22px,3vw,30px);max-width:20ch;}
+  .cta-inner .btn-primary{background:var(--ink);box-shadow:none;}
+  .cta-inner .btn-primary:hover{background:#000;}
+
+  /* ---------------- FOOTER ---------------- */
+  footer{background:var(--ink);color:#C9CBD2;padding:60px 0 26px;}
+  .footer-grid{
+    display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1.2fr;gap:32px;
+  }
+  .footer-logo{
+    font-family:'Archivo Black',sans-serif;color:#fff;font-size:20px;
+    display:flex;align-items:center;gap:10px;margin-bottom:12px;
+  }
+  footer h4{color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;}
+  footer ul li{margin-bottom:9px;}
+  footer a{font-size:14px;color:#B5B8C2;transition:color .15s ease;}
+  footer a:hover{color:#fff;}
+  footer p{font-size:14px;line-height:1.7;color:#9EA1AB;max-width:32ch;}
+  .newsletter-row{display:flex;gap:8px;margin-top:14px;}
+  .newsletter-row input{
+    flex:1;min-width:0;border:1px solid #34373F;background:#1D2027;color:#fff;
+    border-radius:8px;padding:11px 12px;font-size:13px;font-family:inherit;
+  }
+  .newsletter-row button{
+    background:var(--primary);color:#fff;border:none;border-radius:8px;padding:0 16px;font-weight:700;font-size:13px;flex:none;
+  }
+  .footer-bottom{
+    border-top:1px solid #262930;margin-top:44px;padding-top:22px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+    font-size:12.5px;color:#75787F;
+  }
+  .socials{display:flex;gap:10px;}
+  .socials a{
+    width:34px;height:34px;border:1px solid #34373F;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .socials svg{width:15px;height:15px;stroke:#C9CBD2;}
+
+  /* WhatsApp floating button */
+  .wa-float{
+    position:fixed;right:20px;bottom:20px;z-index:900;
+    background:#25D366;color:#fff;
+    width:58px;height:58px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 24px rgba(37,211,102,.45);
+    border:none;
+  }
+  .wa-float svg{width:27px;height:27px;fill:#fff;}
+
+  /* ---------------- RESPONSIVE ---------------- */
+  @media (max-width: 980px){
+    .hero-grid{grid-template-columns:1fr;}
+    .hero-visual{display:none;}
+    .product-grid{grid-template-columns:repeat(2,1fr);}
+    .article-grid{grid-template-columns:1fr 1fr;}
+    .footer-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width: 860px){
+    nav.desktop-nav{display:none;}
+    .header-actions .btn-ghost{display:none;}
+    .burger{display:flex;}
+  }
+  @media (max-width: 640px){
+    .wrap{padding:0 18px;}
+    .header-inner{height:66px;}
+    section{padding:52px 0;}
+    .product-grid{grid-template-columns:1fr 1fr;gap:12px;}
+    .article-grid{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr 1fr;gap:28px;}
+    .cta-inner{flex-direction:column;align-items:flex-start;}
+    .search-row{flex-wrap:wrap;}
+    .search-row button.go{width:100%;height:46px;}
+  }
+  @media (max-width:420px){
+    .product-grid{grid-template-columns:1fr 1fr;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{transition-duration:0.01ms !important; animation-duration:0.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-inner">
+    <a href="#" class="logo">
+      <span class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 17a3 3 0 100-6 3 3 0 000 6zM19 17a3 3 0 100-6 3 3 0 000 6zM8 17h8l-2-8h-4l2 4M12 9l2-3h3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      2WheelRide
+    </a>
+
+    <nav class="desktop-nav" aria-label="Menu utama">
+      <ul>
+        <li><a href="#" class="current">Beranda</a></li>
+        <li><a href="#produk">Produk</a></li>
+        <li><a href="#model">Model Motor</a></li>
+        <li><a href="#artikel">Artikel</a></li>
+        <li><a href="#">Promo</a></li>
+        <li><a href="#">Download</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Kontak</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a href="#" class="btn btn-ghost">Hubungi Kami</a>
+      <a href="#" class="btn btn-primary">Cari Sparepart</a>
+      <button class="burger" id="burgerBtn" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileNav">
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<nav class="mobile-nav" id="mobileNav" aria-label="Menu mobile">
+  <ul>
+    <li><a href="#" class="current">Beranda</a></li>
+    <li><a href="#produk">Produk</a></li>
+    <li><a href="#">Kategori</a></li>
+    <li><a href="#model">Model Motor</a></li>
+    <li><a href="#artikel">Artikel</a></li>
+    <li><a href="#">Promo</a></li>
+    <li><a href="#">Download</a></li>
+    <li><a href="#">FAQ</a></li>
+    <li><a href="#">Tentang Kami</a></li>
+    <li><a href="#">Kontak</a></li>
+  </ul>
+  <div class="mobile-actions">
+    <a href="#" class="btn btn-primary">Cari Sparepart</a>
+    <a href="#" class="btn btn-ghost">Hubungi Kami</a>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Katalog Digital Resmi</span>
+        <h1>Temukan Sparepart yang <em>Tepat</em> untuk Motor Anda</h1>
+        <p class="lead">Cari berdasarkan nama, nomor part, atau SKU — lihat kecocokan motor secara langsung sebelum Anda menghubungi dealer terdekat.</p>
+
+        <div class="search-card">
+          <div class="search-tabs">
+            <button class="active" type="button">Nama Sparepart</button>
+            <button type="button">Nomor Part</button>
+            <button type="button">SKU</button>
+          </div>
+          <div class="search-row">
+            <input type="text" placeholder="Contoh: Brake Pad Depan, PN-04521…" aria-label="Cari sparepart">
+            <button class="go" type="button" aria-label="Cari">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="quick-models">
+          <span class="lbl">Cari cepat:</span>
+          <a class="chip" href="#">Classic 350</a>
+          <a class="chip" href="#">Himalayan</a>
+          <a class="chip" href="#">Hunter 350</a>
+          <a class="chip" href="#">Interceptor 650</a>
+          <a class="chip" href="#">Guerrilla 450</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <svg viewBox="0 0 420 300" width="100%" style="max-width:460px">
+          <ellipse cx="210" cy="255" rx="170" ry="18" fill="rgba(0,0,0,.35)"/>
+          <g stroke="var(--secondary)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="95" cy="210" r="46"/>
+            <circle cx="325" cy="210" r="46"/>
+            <circle cx="95" cy="210" r="10" fill="var(--secondary)"/>
+            <circle cx="325" cy="210" r="10" fill="var(--secondary)"/>
+            <path d="M95 210 L190 130 L245 130 L325 210"/>
+            <path d="M190 130 L165 70 L215 70"/>
+            <path d="M215 70 L255 70 L280 120"/>
+            <path d="M95 210 L150 150 L190 150"/>
+            <path d="M60 108 h58 l14 22" stroke="var(--primary)"/>
+            <circle cx="150" cy="108" r="8" fill="var(--primary)" stroke="none"/>
+          </g>
+        </svg>
+        <div class="badge-float badge-1"><span class="dot"></span>150+ produk tersedia</div>
+        <div class="badge-float badge-2"><span class="dot"></span>Kecocokan terverifikasi</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODEL MOTOR -->
+  <section class="model-strip" id="model">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Model Motor</span>
+          <h2 style="margin-top:10px;">Pilih Berdasarkan Motor Anda</h2>
+        </div>
+        <a href="#" class="view-all">Lihat semua model →</a>
+      </div>
+      <div class="model-scroll">
+        <a class="model-card" href="#"><span class="model-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM17 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM6.5 14.5L11 8h4l3 6.5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Classic 350</b><small>12 sparepart</small></a>
+        <a class="model-card" href="#"><span class="model-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM17 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM6.5 14.5L11 8h4l3 6.5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Meteor 350</b><small>9 sparepart</small></a>
+        <a class="model-card" href="#"><span class="model-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM17 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM6.5 14.5L11 8h4l3 6.5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Hunter 350</b><small>14 sparepart</small></a>
+        <a class="model-card" href="#"><span class="model-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM17 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM6.5 14.5L11 8h4l3 6.5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Bullet 350</b><small>10 sparepart</small></a>
+        <a class="model-card" href="#"><span class="model-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM17 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM6.5 14.5L11 8h4l3 6.5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Himalayan</b><small>16 sparepart</small></a>
+        <a class="model-card" href="#"><span class="model-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM17 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM6.5 14.5L11 8h4l3 6.5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Interceptor 650</b><small>11 sparepart</small></a>
+        <a class="model-card" href="#"><span class="model-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM17 17a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM6.5 14.5L11 8h4l3 6.5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Guerrilla 450</b><small>7 sparepart</small></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUK -->
+  <section id="produk">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Katalog Produk</span>
+          <h2 style="margin-top:10px;">Produk Unggulan</h2>
+          <p>Sparepart yang paling banyak dicari, lengkap dengan info kecocokan dan nomor part resmi.</p>
+        </div>
+        <a href="#" class="view-all">Lihat semua produk →</a>
+      </div>
+
+      <div class="tabs">
+        <button class="active" type="button">Unggulan</button>
+        <button type="button">Terbaru</button>
+        <button type="button">Promo</button>
+      </div>
+
+      <div class="product-grid">
+        <article class="product-card">
+          <div class="product-media">
+            <span class="tag baru">BARU</span>
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke-width="1.6"/><circle cx="12" cy="12" r="2.4" stroke-width="1.6"/></svg>
+          </div>
+          <div class="product-body">
+            <span class="cat">Brake System</span>
+            <h3>Brake Pad Depan Sinter</h3>
+            <span class="fit">Cocok untuk Classic 350, Hunter 350</span>
+            <div class="pn"><span>PN-04521</span><a href="#">Detail →</a></div>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-media">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6 12h12M9 7l-4 5 4 5M15 7l4 5-4 5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="product-body">
+            <span class="cat">Transmission</span>
+            <h3>Rantai Penggerak O-Ring</h3>
+            <span class="fit">Cocok untuk Himalayan, Scram 411</span>
+            <div class="pn"><span>PN-03318</span><a href="#">Detail →</a></div>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-media">
+            <span class="tag promo">PROMO</span>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v6M12 15v6M4.2 6.2l4.2 4.2M15.6 13.6l4.2 4.2M4.2 17.8l4.2-4.2M15.6 10.4l4.2-4.2" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <div class="product-body">
+            <span class="cat">Electrical</span>
+            <h3>Aki Kering MF 12V</h3>
+            <span class="fit">Cocok untuk Interceptor 650, GT 650</span>
+            <div class="pn"><span>PN-02207</span><a href="#">Detail →</a></div>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-media">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 18l6-12 4 8 3-5 3 9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="product-body">
+            <span class="cat">Suspension</span>
+            <h3>Shockbreaker Belakang</h3>
+            <span class="fit">Cocok untuk Bullet 350, Meteor 350</span>
+            <div class="pn"><span>PN-01984</span><a href="#">Detail →</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARTIKEL -->
+  <section class="articles" id="artikel">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Referensi & Tips</span>
+          <h2 style="margin-top:10px;">Artikel Terbaru</h2>
+        </div>
+        <a href="#" class="view-all">Lihat semua artikel →</a>
+      </div>
+      <div class="article-grid">
+        <article class="article-card">
+          <div class="article-media"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3z" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+          <div class="article-body">
+            <span class="cat">Tips Perawatan</span>
+            <h3>Cara Memilih Brake Pad yang Tepat</h3>
+            <p>Kenali perbedaan sinter dan organik sebelum mengganti kampas rem motor Anda.</p>
+          </div>
+        </article>
+        <article class="article-card">
+          <div class="article-media"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3z" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+          <div class="article-body">
+            <span class="cat">Panduan</span>
+            <h3>Cara Membaca Nomor Part Resmi</h3>
+            <p>Pahami format PN agar tidak salah pilih sparepart pengganti.</p>
+          </div>
+        </article>
+        <article class="article-card">
+          <div class="article-media"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3z" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+          <div class="article-body">
+            <span class="cat">Perawatan Harian</span>
+            <h3>Jadwal Ganti Oli Berdasarkan Model</h3>
+            <p>Interval yang disarankan untuk menjaga performa mesin tetap optimal.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-band">
+    <div class="wrap cta-inner">
+      <h2>Butuh bantuan memastikan kecocokan sparepart?</h2>
+      <a href="#" class="btn btn-primary">Chat via WhatsApp</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">
+          <span class="logo-mark" style="width:32px;height:32px;">
+            <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M5 17a3 3 0 100-6 3 3 0 000 6zM19 17a3 3 0 100-6 3 3 0 000 6zM8 17h8l-2-8h-4l2 4M12 9l2-3h3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          2WheelRide
+        </div>
+        <p>Katalog digital sparepart resmi untuk membantu Anda menemukan komponen yang tepat, kapan pun dibutuhkan.</p>
+        <div class="newsletter-row">
+          <input type="email" placeholder="Email Anda">
+          <button type="button">Kirim</button>
+        </div>
+      </div>
+      <div>
+        <h4>Jelajahi</h4>
+        <ul>
+          <li><a href="#">Produk</a></li>
+          <li><a href="#">Kategori</a></li>
+          <li><a href="#">Model Motor</a></li>
+          <li><a href="#">Promo</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Bantuan</h4>
+        <ul>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Download</a></li>
+          <li><a href="#">Artikel</a></li>
+          <li><a href="#">Kontak</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Perusahaan</h4>
+        <ul>
+          <li><a href="#">Tentang Kami</a></li>
+          <li><a href="#">Sertifikasi</a></li>
+          <li><a href="#">Dealer Resmi</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <ul>
+          <li><a href="#">+62 812 3456 7890</a></li>
+          <li><a href="#">halo@2wheelride.id</a></li>
+        </ul>
+        <div class="socials" style="margin-top:6px;">
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke-width="1.6"/><circle cx="12" cy="12" r="4" stroke-width="1.6"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none"><path d="M14 9h3V6h-3a3 3 0 00-3 3v2H9v3h2v6h3v-6h2.5l.5-3H14V9z" stroke-width="1.4" stroke-linejoin="round"/></svg></a>
+          <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="3" stroke-width="1.6"/><path d="M11 9.5l4 2.5-4 2.5v-5z" stroke-width="1.4" stroke-linejoin="round"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 2WheelRide. Website katalog — bukan platform transaksi online.</span>
+      <span>Dibuat dengan WooCommerce Catalog Mode</span>
+    </div>
+  </div>
+</footer>
+
+<a href="#" class="wa-float" aria-label="Chat WhatsApp">
+  <svg viewBox="0 0 32 32"><path d="M16.02 3C9.4 3 4 8.4 4 15.02c0 2.3.63 4.46 1.73 6.32L4 29l7.86-1.66a12 12 0 004.16.75h.01C22.65 28.1 28 22.7 28 16.08 28 9.46 22.65 3 16.02 3zm7.02 17.13c-.3.83-1.66 1.58-2.3 1.68-.6.09-1.36.13-2.2-.14-.5-.16-1.15-.38-1.98-.74-3.48-1.5-5.76-5-5.94-5.24-.17-.24-1.42-1.9-1.42-3.62s.9-2.57 1.22-2.92c.3-.34.68-.43.9-.43.23 0 .46 0 .66.01.21.01.5-.08.78.6.3.72 1 2.48 1.08 2.66.08.18.14.4.03.64-.12.24-.18.39-.35.6-.18.21-.37.47-.53.63-.18.18-.36.37-.16.72.2.35.87 1.44 1.87 2.33 1.29 1.15 2.37 1.5 2.72 1.67.35.17.55.14.76-.08.21-.22.9-1.05 1.14-1.4.24-.35.47-.29.78-.17.32.12 2.02.95 2.37 1.13.35.17.58.26.66.4.1.16.1.9-.2 1.73z"/></svg>
+</a>
+
+<script>
+  const burgerBtn = document.getElementById('burgerBtn');
+  const mobileNav = document.getElementById('mobileNav');
+  const scrim = document.getElementById('scrim');
+
+  function openMenu(){
+    mobileNav.classList.add('open');
+    scrim.classList.add('open');
+    burgerBtn.setAttribute('aria-expanded','true');
+    burgerBtn.setAttribute('aria-label','Tutup menu');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu(){
+    mobileNav.classList.remove('open');
+    scrim.classList.remove('open');
+    burgerBtn.setAttribute('aria-expanded','false');
+    burgerBtn.setAttribute('aria-label','Buka menu');
+    document.body.style.overflow = '';
+  }
+  burgerBtn.addEventListener('click', () => {
+    const isOpen = mobileNav.classList.contains('open');
+    isOpen ? closeMenu() : openMenu();
+  });
+  scrim.addEventListener('click', closeMenu);
+  mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape') closeMenu();
+  });
+  window.addEventListener('resize', () => {
+    if(window.innerWidth > 860) closeMenu();
+  });
+
+  // Simple tab toggles (search tabs + product tabs) — visual only
+  document.querySelectorAll('.search-tabs button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.search-tabs button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.tabs button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
